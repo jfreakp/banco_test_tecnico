@@ -36,3 +36,6 @@ Thumbs.db
 # Spring Boot
 *.pid
 spring-shell.log
+
+# Claude Code (configuración local)
+.claude/
