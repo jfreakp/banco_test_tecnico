@@ -1,0 +1,16 @@
+{
+  "name": "banco-monorepo",
+  "private": true,
+  "scripts": {
+    "up": "docker compose -f infra/compose/docker-compose.yml up --build",
+    "down": "docker compose -f infra/compose/docker-compose.yml down -v",
+    "api:test": "mvn -f apps/api/pom.xml test",
+    "web:dev": "pnpm --filter web start",
+    "web:build": "pnpm --filter web build",
+    "web:test": "pnpm --filter web test",
+    "contracts:gen": "pnpm --filter contracts generate"
+  },
+  "devDependencies": {
+    "turbo": "^2.9.9"
+  }
+}

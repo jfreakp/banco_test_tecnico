@@ -1,0 +1,57 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
+  height: 48px;
+  border-bottom: 1px solid #d1d5db;
+  background: #fff;
+  flex-shrink: 0;
+}
+.brand {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1a56db;
+  letter-spacing: .03em;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 180px;
+  border-right: 1px solid #d1d5db;
+  background: #fff;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+}
+.sidebar nav a {
+  display: block;
+  padding: .75rem 1.25rem;
+  font-size: .875rem;
+  color: #374151;
+  text-decoration: none;
+  border-bottom: 1px solid #e5e7eb;
+}
+.sidebar nav a:hover  { background: #f3f4f6; }
+.sidebar nav a.active { color: #1a56db; font-weight: 600; }
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem;
+  background: #fff;
+}

@@ -1,0 +1,99 @@
+<div>
+  <h1 class="page-title">Movimientos</h1>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  <div class="toolbar">
+    <input class="search-input" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" placeholder="Buscar">
+    <button class="btn-nuevo" (click)="abrirModal()">Nuevo</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Fecha</th><th>N° Cuenta</th>
+          <th>Tipo</th><th>Valor</th><th>Saldo resultante</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of movimientosFiltrados(); track m.id) {
+          <tr>
+            <td>{{ m.id }}</td>
+            <td>{{ m.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td><code>{{ m.numeroCuenta }}</code></td>
+            <td>
+              <span [class]="'badge ' + (m.tipoMovimiento === 'DEPOSITO' ? 'badge-green' : 'badge-red')">
+                {{ m.tipoMovimiento === 'DEPOSITO' ? '+ Depósito' : '- Retiro' }}
+              </span>
+            </td>
+            <td [style.color]="m.tipoMovimiento === 'DEPOSITO' ? 'var(--success)' : 'var(--danger)'"
+                style="font-weight:600">
+              {{ m.tipoMovimiento === 'DEPOSITO' ? '+' : '' }}{{ m.valor | number:'1.2-2' }}
+            </td>
+            <td>{{ m.saldo | number:'1.2-2' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="empty-row">Sin movimientos</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (modalOpen()) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Nuevo movimiento</h3>
+        <button class="btn btn-ghost btn-sm" (click)="cerrarModal()">✕</button>
+      </div>
+
+      @if (formError()) {
+        <div class="alert alert-error">{{ formError() }}</div>
+      }
+      @if (success()) {
+        <div class="alert alert-success">{{ success() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="form-group">
+          <label>Cuenta</label>
+          <select formControlName="numeroCuenta">
+            <option value="">Seleccionar cuenta</option>
+            @for (c of cuentas(); track c.numeroCuenta) {
+              <option [value]="c.numeroCuenta">
+                {{ c.numeroCuenta }} (saldo: {{ c.saldoActual | number:'1.2-2' }})
+              </option>
+            }
+          </select>
+          @if (form.get('numeroCuenta')?.invalid && form.get('numeroCuenta')?.touched) {
+            <span class="error">Requerido</span>
+          }
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <select formControlName="tipoMovimiento">
+            <option value="DEPOSITO">Depósito</option>
+            <option value="RETIRO">Retiro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Valor</label>
+          <input type="number" formControlName="valor" placeholder="0.00" min="0.01" step="0.01">
+          @if (form.get('valor')?.invalid && form.get('valor')?.touched) {
+            <span class="error">Debe ser mayor a 0</span>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Procesando...' : 'Registrar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

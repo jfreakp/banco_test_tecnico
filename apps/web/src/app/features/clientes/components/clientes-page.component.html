@@ -1,0 +1,112 @@
+<div>
+  <h1 class="page-title">Clientes</h1>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  <div class="toolbar">
+    <input class="search-input" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" placeholder="Buscar">
+    <button class="btn-nuevo" (click)="abrirModal()">Nuevo</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Nombre</th><th>Identificación</th>
+          <th>Teléfono</th><th>Dirección</th><th>Estado</th><th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of clientesFiltrados(); track c.clienteId) {
+          <tr>
+            <td><code>{{ c.clienteId }}</code></td>
+            <td>{{ c.nombre }}</td>
+            <td>{{ c.identificacion }}</td>
+            <td>{{ c.telefono }}</td>
+            <td>{{ c.direccion }}</td>
+            <td>
+              <span [class]="'badge ' + (c.estado ? 'badge-green' : 'badge-red')">
+                {{ c.estado ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td class="actions-cell">
+              <button class="btn btn-ghost btn-sm" (click)="editar(c)">Editar</button>
+              <button class="btn btn-danger btn-sm" (click)="eliminar(c.clienteId)">Eliminar</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="empty-row">Sin clientes</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (modalOpen()) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editando() ? 'Editar cliente' : 'Nuevo cliente' }}</h3>
+        <button class="btn btn-ghost btn-sm" (click)="cerrarModal()">✕</button>
+      </div>
+
+      @if (formError()) {
+        <div class="alert alert-error">{{ formError() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nombre</label>
+            <input formControlName="nombre" placeholder="Juan Pérez">
+            @if (form.get('nombre')?.invalid && form.get('nombre')?.touched) {
+              <span class="error">Requerido</span>
+            }
+          </div>
+          <div class="form-group">
+            <label>Género</label>
+            <select formControlName="genero">
+              <option value="">Seleccionar</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Femenino">Femenino</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Edad</label>
+            <input type="number" formControlName="edad" placeholder="30">
+          </div>
+          <div class="form-group">
+            <label>Identificación</label>
+            <input formControlName="identificacion" placeholder="1234567890">
+          </div>
+          <div class="form-group">
+            <label>Teléfono</label>
+            <input formControlName="telefono" placeholder="098765432">
+          </div>
+          <div class="form-group full">
+            <label>Dirección</label>
+            <input formControlName="direccion" placeholder="Av. Principal 123">
+          </div>
+          @if (!editando()) {
+            <div class="form-group full">
+              <label>Contraseña</label>
+              <input type="password" formControlName="contrasena" placeholder="••••••">
+              @if (form.get('contrasena')?.invalid && form.get('contrasena')?.touched) {
+                <span class="error">Requerido</span>
+              }
+            </div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

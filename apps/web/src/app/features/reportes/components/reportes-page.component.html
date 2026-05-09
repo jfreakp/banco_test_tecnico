@@ -1,0 +1,120 @@
+<div>
+  <div style="margin-bottom:1.5rem">
+    <h1 style="font-size:1.4rem;font-weight:700">Estado de Cuenta</h1>
+    <p style="color:var(--muted);font-size:.875rem">Consulta movimientos por cliente y rango de fechas</p>
+  </div>
+
+  <div class="card" style="margin-bottom:1.5rem">
+    <form [formGroup]="form" (ngSubmit)="consultar()" style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap">
+      <div class="form-group" style="margin:0;min-width:200px">
+        <label>Cliente</label>
+        <select formControlName="clienteId">
+          <option value="">Seleccionar</option>
+          @for (c of clientes(); track c.clienteId) {
+            <option [value]="c.clienteId">{{ c.clienteId }} – {{ c.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label>Desde</label>
+        <input type="date" formControlName="desde">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label>Hasta</label>
+        <input type="date" formControlName="hasta">
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Consultando...' : 'Consultar' }}
+      </button>
+      @if (consultado() && resultados().length > 0) {
+        <div class="form-group" style="margin:0">
+          <label>Formato</label>
+          <select (change)="formatoDescarga = $any($event.target).value">
+            <option value="pdf">PDF</option>
+            <option value="json">JSON</option>
+            <option value="base64">Base64</option>
+          </select>
+        </div>
+        <button type="button" class="btn-pdf" (click)="descargar()" [disabled]="descargando() || descargandoB64()">
+          {{ (descargando() || descargandoB64()) ? 'Generando...' : 'Descargar' }}
+        </button>
+      }
+    </form>
+  </div>
+
+  @for (ec of resultados(); track ec.numeroCuenta) {
+    <div class="card" style="margin-bottom:1.5rem">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem">
+        <div>
+          <div class="label">Cliente</div>
+          <div style="font-weight:600">{{ ec.clienteNombre }}</div>
+        </div>
+        <div>
+          <div class="label">N° Cuenta</div>
+          <div style="font-weight:600"><code>{{ ec.numeroCuenta }}</code></div>
+        </div>
+        <div>
+          <div class="label">Tipo</div>
+          <span [class]="'badge ' + (ec.tipoCuenta === 'Ahorro' ? 'badge-blue' : 'badge-yellow')">
+            {{ ec.tipoCuenta }}
+          </span>
+        </div>
+        <div>
+          <div class="label">Saldo inicial</div>
+          <div style="font-weight:600">{{ ec.saldoInicial | number:'1.2-2' }}</div>
+        </div>
+        <div>
+          <div class="label">Total créditos</div>
+          <div style="font-weight:600;color:var(--success)">+{{ ec.totalCreditos | number:'1.2-2' }}</div>
+        </div>
+        <div>
+          <div class="label">Total débitos</div>
+          <div style="font-weight:600;color:var(--danger)">-{{ ec.totalDebitos | number:'1.2-2' }}</div>
+        </div>
+        <div>
+          <div class="label">Saldo disponible</div>
+          <div style="font-weight:700;font-size:1.1rem">{{ ec.saldoDisponible | number:'1.2-2' }}</div>
+        </div>
+      </div>
+
+      @if (ec.movimientos.length > 0) {
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th>Tipo</th><th>Valor</th><th>Saldo resultante</th></tr>
+          </thead>
+          <tbody>
+            @for (m of ec.movimientos; track m.id) {
+              <tr>
+                <td>{{ m.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>
+                  <span [class]="'badge ' + (m.tipoMovimiento === 'DEPOSITO' ? 'badge-green' : 'badge-red')">
+                    {{ m.tipoMovimiento === 'DEPOSITO' ? 'Depósito' : 'Retiro' }}
+                  </span>
+                </td>
+                <td [style.color]="m.tipoMovimiento === 'DEPOSITO' ? 'var(--success)' : 'var(--danger)'"
+                    style="font-weight:600">
+                  {{ m.tipoMovimiento === 'DEPOSITO' ? '+' : '-' }}{{ m.valor | number:'1.2-2' }}
+                </td>
+                <td>{{ m.saldo | number:'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p style="text-align:center;color:var(--muted);padding:1rem 0">
+          Sin movimientos en el período seleccionado
+        </p>
+      }
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-error" style="margin-bottom:1rem">{{ error() }}</div>
+  }
+
+  @if (consultado() && resultados().length === 0 && !error()) {
+    <div class="card" style="text-align:center;color:var(--muted)">
+      No se encontraron cuentas para el cliente en el período indicado
+    </div>
+  }
+</div>
