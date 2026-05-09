@@ -1,0 +1,7 @@
+packages:
+  - "apps/web"
+  - "packages/*"
+allowBuilds:
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
